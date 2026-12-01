@@ -8,7 +8,7 @@ extended_description: >
   Plan and coordinate multi-agent software delivery as parallelized work DAGs —
   sequence and fan-out, never timelines — across heterogeneous providers (Claude,
   OpenAI/Codex, DeepSeek, Grok, Groq-hosted fast models, local models) and
-  harnesses (Claude Code, Codex CLI, OpenCode, noizu-intellect), using tobor-*
+  harnesses (Claude Code, Codex CLI, OpenCode), using coordination-*
   MCP sessions, tickets, stories, and chat rooms for cross-harness coordination.
   Use this skill when the user wants to plan work parallelization, decompose a
   feature into interface-first parallel tracks, assign tasks to agents or
@@ -26,7 +26,7 @@ ch-description: >-
 
 # Agentic Project Manager
 
-Turn a feature request into a maximally parallel work DAG, staff it with the right agents on the right providers, and coordinate execution across harnesses through tobor chat rooms — without merge conflicts and without wasted serial time.
+Turn a feature request into a maximally parallel work DAG, staff it with the right agents on the right providers, and coordinate execution across harnesses through coordination chat rooms — without merge conflicts and without wasted serial time.
 
 ## Overview
 
@@ -35,7 +35,7 @@ Traditional project management plans **when** work happens (timelines, sprints).
 - **Parallelization planning** — Decompose features into a dependency DAG, find the interface-first cut points that unlock parallel tracks, and identify the true critical path
 - **Interface-first fan-out** — The flagship pattern: freeze contracts (API interface, UX spec, selector schema, data model) first, then write frontend, backend, and test coverage simultaneously instead of sequentially
 - **Fleet assignment** — Match tasks to providers by strength (Groq-hosted models for fast/cheap iteration, local models for private/bulk work, frontier models for architecture and integration) and assign personas to tasks
-- **Cross-harness coordination** — Agents running in Claude Code, Codex CLI, OpenCode, Grok, and noizu-intellect communicate through tobor-* MCP chat rooms, tickets, and stories using a shared coordination protocol
+- **Cross-harness coordination** — Agents running in Claude Code, Codex CLI, OpenCode, Grok, and custom-harness communicate through coordination-* MCP chat rooms, tickets, and stories using a shared coordination protocol
 - **Merge-conflict avoidance** — Exclusive file-ownership maps per track, contract freezes, and staged integration gates so parallel work lands cleanly
 
 ## Core Philosophy
@@ -46,14 +46,14 @@ Traditional project management plans **when** work happens (timelines, sprints).
 2. **Contracts are the cut points** — Every edge you can replace with a frozen contract (API spec, selector schema, type definition, fixture) converts sequential work into parallel work. Spend serial time only on contracts; spend parallel time on everything else.
 3. **One owner per file** — Two agents editing one file is a merge conflict scheduled in advance. Partition the file tree into exclusive ownership sets per track; contested files become contract work or integration work.
 4. **Match the model to the task** — A Groq-hosted model formats and lints in milliseconds; a local model grinds through bulk transforms for free; a frontier model designs interfaces and untangles integration. Paying frontier prices for mechanical work — or trusting fast models with architecture — are both assignment failures.
-5. **Coordinate through durable channels** — Agent-to-agent state lives in tobor rooms, tickets, and stories — never in one harness's session memory. Any agent on any provider can drop, reconnect, or be replaced without losing the plan.
+5. **Coordinate through durable channels** — Agent-to-agent state lives in coordination rooms, tickets, and stories — never in one harness's session memory. Any agent on any provider can drop, reconnect, or be replaced without losing the plan.
 
 ## When to Use This Skill
 
 - **Planning a multi-agent build** — A feature or project needs to be decomposed for a fleet of agents rather than one sequential worker
 - **Maximizing parallelization** — Work is flowing sequentially (frontend → backend → tests) and you want the interface-first restructuring that lets those tracks run simultaneously
 - **Staffing decisions** — Choosing which provider/model/harness/persona gets each work unit
-- **Cross-harness coordination setup** — Standing up tobor chat rooms, tickets, and protocols so agents in different harnesses can claim tasks, report status, and hand off work
+- **Cross-harness coordination setup** — Standing up coordination chat rooms, tickets, and protocols so agents in different harnesses can claim tasks, report status, and hand off work
 - **Merge-conflict triage** — Parallel work keeps colliding; you need ownership maps and integration gates
 - **Auditing an existing plan** — Reviewing a work breakdown for hidden serialization, contested files, or misassigned tasks
 
@@ -115,13 +115,13 @@ Provider strengths drive assignment (full matrix and heuristics in [references/p
 | Fast inference | Groq-hosted (Llama/Qwen), Haiku-class | Status summarization, lint/format passes, quick lookups, triage |
 | Cheap bulk reasoning | DeepSeek, mid-tier OSS | Well-specified implementation tracks, test authoring against contracts |
 | Local models | Ollama/llama.cpp, custom fine-tunes | Private-data work, unlimited-volume transforms, offline CI loops |
-| Specialized harnesses | Codex CLI, OpenCode, noizu-intellect | Whatever their tooling does best (repo-scale edits, Elixir-native flows) |
+| Specialized harnesses | Codex CLI, OpenCode | Whatever their tooling does best (repo-scale edits, Elixir-native flows) |
 
 Personas ride on top of assignments: a persona (reviewer temperament, domain voice, house style) is attached to a task so any capable model can execute it in character. See [references/persona-assignment.md](references/persona-assignment.md).
 
 ## Cross-Harness Coordination
 
-All coordination state is modeled as tobor-* MCP objects:
+All coordination state is modeled as coordination-* MCP objects:
 
 | Object | Used for |
 |--------|----------|
@@ -131,9 +131,9 @@ All coordination state is modeled as tobor-* MCP objects:
 | Chat room | The coordination bus: claiming, status, blocking questions, handoffs, contract-change requests |
 | Instruction prompts | Reusable templated briefs so delegating the Nth task costs one line |
 
-Agents in any harness that can reach the tobor MCP participate as peers. The room protocol (message types: `CLAIM`, `STATUS`, `BLOCKED`, `HANDOFF`, `CONTRACT-RFC`, `DONE`) is defined in [references/harness-coordination.md](references/harness-coordination.md); concrete tool calls in [references/tobor-mcp-integration.md](references/tobor-mcp-integration.md).
+Agents in any harness that can reach the coordination MCP participate as peers. The room protocol (message types: `CLAIM`, `STATUS`, `BLOCKED`, `HANDOFF`, `CONTRACT-RFC`, `DONE`) is defined in [references/harness-coordination.md](references/harness-coordination.md); concrete tool calls in [references/coordination-mcp-integration.md](references/coordination-mcp-integration.md).
 
-**Surface status (verified 2026-08-31):** the live tobor surface includes native chat rooms (`Chat_*`), tickets (`Ticket_*`), artifacts (`Artifact_*`), and personas (`Persona_*`) on top of Organization/Project/Session CRUD and the discovery meta-tools — run the protocol over those natively (the only still-planned family is Story/Epic; the plan file carries it). The protocol is transport-agnostic: when the MCP is unreachable, the same protocol runs over an append-only room file plus repo-committed plan/ticket files as a fallback. Either way, re-check the surface with a discovery sweep at session start (tobor-mcp-integration.md §1).
+**Surface status (verified 2026-08-31):** the live coordination surface includes native chat rooms (`Chat_*`), tickets (`Ticket_*`), artifacts (`Artifact_*`), and personas (`Persona_*`) on top of Organization/Project/Session CRUD and the discovery meta-tools — run the protocol over those natively (the only still-planned family is Story/Epic; the plan file carries it). The protocol is transport-agnostic: when the MCP is unreachable, the same protocol runs over an append-only room file plus repo-committed plan/ticket files as a fallback. Either way, re-check the surface with a discovery sweep at session start (coordination-mcp-integration.md §1).
 
 ## Merge-Conflict Avoidance
 
@@ -154,7 +154,7 @@ Conflicts are prevented at plan time, not resolved at merge time:
 | 2. Decompose | Build the work DAG, attack edges, define contracts | Work plan (DAG + tracks + gates) |
 | 3. Partition | File-ownership map per track | Ownership map |
 | 4. Staff | Match tracks to providers/harnesses/personas | Fleet roster |
-| 5. Provision | Create tobor session/story/tickets/room; post charter | Live coordination bus |
+| 5. Provision | Create coordination session/story/tickets/room; post charter | Live coordination bus |
 | 6. Coordinate | Monitor room, unblock, arbitrate contract RFCs | Status updates, decisions |
 | 7. Integrate | Run gates in order, verify entry criteria | Integrated system |
 | 8. Close | Verify acceptance criteria, close tickets, retro the plan | Closed session + plan-quality notes |
@@ -170,7 +170,7 @@ Agent-executable versions of these phases: [references/agent-playbook.claude-cod
 4. Staff with [assets/fleet-roster-template.md](assets/fleet-roster-template.md) using [references/provider-strengths.md](references/provider-strengths.md)
 
 ### Stand up cross-harness coordination
-1. Create session, story, and tickets per [references/tobor-mcp-integration.md](references/tobor-mcp-integration.md)
+1. Create session, story, and tickets per [references/coordination-mcp-integration.md](references/coordination-mcp-integration.md)
 2. Create the coordination room; post [assets/coordination-room-charter.md](assets/coordination-room-charter.md) as the pinned charter
 3. Brief each agent with its ticket + charter; agents `CLAIM` and begin
 4. Coordinate per the protocol in [references/harness-coordination.md](references/harness-coordination.md)
@@ -188,8 +188,8 @@ Agent-executable versions of these phases: [references/agent-playbook.claude-cod
 | **Decomposing work into a DAG** | `parallelization-planning.md` |
 | **Applying the fullstack fan-out** | `interface-first-patterns.md` |
 | **Choosing providers/models per task** | `provider-strengths.md` |
-| **Setting up agent communication** | `harness-coordination.md`, `tobor-mcp-integration.md` |
-| **Calling tobor tools correctly** | `tobor-mcp-integration.md` |
+| **Setting up agent communication** | `harness-coordination.md`, `coordination-mcp-integration.md` |
+| **Calling coordination tools correctly** | `coordination-mcp-integration.md` |
 | **Preventing merge conflicts** | `merge-conflict-avoidance.md` |
 | **Attaching personas to tasks** | `persona-assignment.md` |
 | **Running the coordinator role** | `agent-playbook.claude-code.md` |
@@ -217,7 +217,7 @@ All reference paths are relative to `references/`.
 - [interface-first-patterns.md](references/interface-first-patterns.md) — Contract-first fan-out patterns: fullstack flagship + variants
 - [provider-strengths.md](references/provider-strengths.md) — Provider/model strength matrix and assignment heuristics
 - [harness-coordination.md](references/harness-coordination.md) — Cross-harness room protocol, message types, harness capability table
-- [tobor-mcp-integration.md](references/tobor-mcp-integration.md) — Concrete tobor-* usage: native Session/Chat/Ticket/Artifact ToolCalls, plus the offline file-transport fallback
+- [coordination-mcp-integration.md](references/coordination-mcp-integration.md) — Concrete coordination-* usage: native Session/Chat/Ticket/Artifact ToolCalls, plus the offline file-transport fallback
 - [merge-conflict-avoidance.md](references/merge-conflict-avoidance.md) — Ownership maps, contract freeze, workspace isolation, integration order
 - [persona-assignment.md](references/persona-assignment.md) — Persona-task matching and the npl-persona ecosystem
 - [worked-example-notification-preferences.md](references/worked-example-notification-preferences.md) — End-to-end: one feature planned, staffed, coordinated, integrated

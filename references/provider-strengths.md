@@ -32,7 +32,7 @@ One class is rarely served by one provider — this is what gives the fallback l
 | xAI Grok | ○ | ○ | | | ● (live-info) |
 | Groq-hosted OSS | | ● | ○ | | |
 | Local (Ollama/fine-tune) | | ○ | ○ | ● | ○ (house-style) |
-| noizu-intellect | | | | | ● (Elixir-native) |
+| custom-harness | | | | | ● (Elixir-native) |
 
 Read a column to build a fallback ladder (frontier has three fills → Claude → OpenAI → Grok); read a row to see a provider's reach.
 
@@ -76,11 +76,11 @@ Read a column to build a fallback ladder (frontier has three fills → Claude �
 - **Cost / latency:** Zero marginal cost; latency bounded only by local hardware (often the lowest round-trip available).
 - **Ideal tracks:** PII/secret-adjacent transforms, unlimited-volume bulk work, offline CI, and any tight edit loop where round-trip latency dominates. Fine-tunes for house-style enforcement passes.
 
-### noizu-intellect
-- **Strengths:** Elixir-native agent runtime; supports long-lived **resident** agents that persist across a whole initiative rather than one session. Native to the Noizu framework flows.
+### custom-harness
+- **Strengths:** Elixir-native agent runtime; supports long-lived **resident** agents that persist across a whole initiative rather than one session. Native to the custom framework flows.
 - **Weaknesses:** Specialized to the Elixir/Phoenix domain; not a general polyglot pick. Capability tracks its backing model.
 - **Cost / latency:** Depends on the backing model; resident and long-lived rather than one-shot.
-- **Ideal tracks:** Elixir/Phoenix implementation tracks; long-lived resident watchers/coordinators embedded in the Noizu stack.
+- **Ideal tracks:** Elixir/Phoenix implementation tracks; long-lived resident watchers/coordinators embedded in the in-house stack.
 
 ---
 
@@ -107,7 +107,7 @@ Read the task's attributes, then pick the class. When attributes disagree, **the
 - Anonymize 10k customer records into test fixtures → **local model** (privacy gate; also zero-marginal-cost bulk).
 - Implement 12 CRUD endpoints against a frozen OpenAPI spec → **cheap bulk**, e.g. DeepSeek (tight contract).
 - Debug why frontend and backend disagree at the integration gate → **frontier**, e.g. Claude (cross-track, high blast radius).
-- Build a Phoenix LiveView track in the Noizu stack → **specialized harness**, noizu-intellect (Elixir-native tooling).
+- Build a Phoenix LiveView track in the in-house stack → **specialized harness** (Elixir-native tooling).
 
 ### Worked roster: the flagship fullstack fan-out
 
@@ -153,7 +153,7 @@ Every roster names a **fallback per provider-risk** (rate limits, outages, quota
 | DeepSeek (cheap bulk) | API outage / latency spike | Local model or Groq-hosted | Tighten the spec further if the substitute is weaker. |
 | Groq-hosted (fast) | Rate limit | Local model (Ollama) | Accept lower throughput; the work is mechanical either way. |
 | Local (private/bulk) | Hardware busy | Groq-hosted fast | **Only if data is not privacy-constrained.** Sensitive data never falls back off-host — escalate scheduling instead. |
-| noizu-intellect | Runtime down | Claude/DeepSeek on the same Elixir contract | Lose residency, keep the contract. |
+| custom-harness | Runtime down | Claude/DeepSeek on the same Elixir contract | Lose residency, keep the contract. |
 
 **Two hard rules:**
 1. A downgrade in class is *paid for* with a tighter contract. If you can't tighten the spec enough to trust the weaker model, escalate the class instead of shipping ambiguity downward.
@@ -164,4 +164,4 @@ Every roster names a **fallback per provider-risk** (rate limits, outages, quota
 ## Cross-References
 
 - **[persona-assignment.md](persona-assignment.md)** — Personas are **orthogonal** to model class. A persona (reviewer temperament, domain voice, house style) rides on top of whatever class the task demands; pick the class here first, then attach the persona there. The same persona can execute on a frontier or a cheap-bulk model depending on the unit.
-- **[harness-coordination.md](harness-coordination.md)** — Harness capability **constrains** assignment: some units require a specific harness's tooling (repo-scale edits, tobor-room participation, Elixir-native flows) regardless of the ideal model class. When a harness constraint and a class preference conflict, reconcile there before finalizing the roster.
+- **[harness-coordination.md](harness-coordination.md)** — Harness capability **constrains** assignment: some units require a specific harness's tooling (repo-scale edits, coordination-room participation, Elixir-native flows) regardless of the ideal model class. When a harness constraint and a class preference conflict, reconcile there before finalizing the roster.

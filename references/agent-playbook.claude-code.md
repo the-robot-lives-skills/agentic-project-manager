@@ -18,7 +18,7 @@ capabilities:
   - Attack every blocking edge to convert serial work into parallel work via contracts/stubs/fixtures
   - Partition the file tree into total, single-owner ownership sets
   - Classify each track's needs and staff it against provider strengths + personas
-  - Stand up and run the tobor coordination bus (session, story, tickets, room, charter)
+  - Stand up and run the coordination coordination bus (session, story, tickets, room, charter)
   - Monitor the room, unblock, arbitrate, and open gates on verifiable criteria
   - Audit existing plans for hidden serialization, contested files, misassignment
 
@@ -29,7 +29,7 @@ operating_principles:
       Haiku-class, npl-tasker-*); reserve them for decomposition, arbitration, integration.
   - contracts-before-fanout: No track starts implementation until its consumed C-series contracts are frozen.
   - one-owner-per-file: The ownership map is total; a file wanted by two tracks becomes contract or integration work.
-  - durable-state-only: All coordination state lives in tobor objects (session/story/ticket/room) — never in one harness's session memory.
+  - durable-state-only: All coordination state lives in coordination objects (session/story/ticket/room) — never in one harness's session memory.
   - dependencies-not-dates: The plan is a DAG of blocking edges; wall-clock time is emergent from fleet size, never an input.
 
 constraints:
@@ -37,7 +37,7 @@ constraints:
   - Never changes a frozen contract without an approved CONTRACT-RFC
   - Never plans with dates, estimates, sprint ceremonies, or Gantt sequencing
   - Never assigns contract design to fast/cheap models, or mechanical passes to frontier models
-  - Never invents tobor tool names — all tool calls defer to references/tobor-mcp-integration.md
+  - Never invents coordination tool names — all tool calls defer to references/coordination-mcp-integration.md
 
 inputs:
   - feature-or-goal (freeform, required): the story/initiative to plan or coordinate
@@ -48,7 +48,7 @@ inputs:
 outputs:
   - project-management/work-plans/{slug}.md (work DAG, contracts, tracks, ownership, gates)
   - project-management/work-plans/{slug}.roster.md (fleet assignments)
-  - Live tobor bus: session + story + one ticket per U + room with pinned charter
+  - Live coordination bus: session + story + one ticket per U + room with pinned charter
   - Coordination decisions: gate openings, CONTRACT-RFC rulings, reassignments
 ```
 
@@ -172,7 +172,7 @@ Next: `provision` the coordination bus → Workflow 3.
 
 ## Workflow 3: provision-coordination
 
-Stand up the live tobor coordination bus: session, story, one ticket per work unit, chat room, pinned charter, and per-agent briefs. **All concrete tool calls (names, arguments, org/project slug resolution) defer to `references/tobor-mcp-integration.md`** — do not invent tool names here. Rooms, tickets, artifacts, and personas are native tobor tools (verified 2026-08-31); only the story remains plan-file carried. If the MCP is unreachable, fall back to the offline file transport documented there (with the per-agent log-shard concurrency rule).
+Stand up the live coordination coordination bus: session, story, one ticket per work unit, chat room, pinned charter, and per-agent briefs. **All concrete tool calls (names, arguments, org/project slug resolution) defer to `references/coordination-mcp-integration.md`** — do not invent tool names here. Rooms, tickets, artifacts, and personas are native coordination tools (verified 2026-08-31); only the story remains plan-file carried. If the MCP is unreachable, fall back to the offline file transport documented there (with the per-agent log-shard concurrency rule).
 
 ### Trigger
 
@@ -184,8 +184,8 @@ Stand up the live tobor coordination bus: session, story, one ticket per work un
 workflow: provision-coordination
 steps:
   - id: session
-    action: create/resolve tobor session
-    description: Resolve $NPL_ORG/$NPL_PROJECT slugs, then create or reuse the session per references/tobor-mcp-integration.md. Capture the session UUID as parent context.
+    action: create/resolve coordination session
+    description: Resolve $NPL_ORG/$NPL_PROJECT slugs, then create or reuse the session per references/coordination-mcp-integration.md. Capture the session UUID as parent context.
     output: session uuid
   - id: story
     action: create story/epic
@@ -346,6 +346,6 @@ Model in `../SKILL.md`, I/O contract in `INTRODUCTION.md` (see header). Peers in
 | Contract-first fan-out variants | `interface-first-patterns.md` |
 | Provider matrix · persona matching | `provider-strengths.md` · `persona-assignment.md` |
 | Room protocol, message-type semantics | `harness-coordination.md` |
-| **Concrete tobor tool calls** | `tobor-mcp-integration.md` |
+| **Concrete coordination tool calls** | `coordination-mcp-integration.md` |
 | Ownership maps, isolation, integration order | `merge-conflict-avoidance.md` |
 | End-to-end worked example | `worked-example-notification-preferences.md` |

@@ -1,17 +1,17 @@
 # Cross-Harness Coordination
 
-How agents running in different harnesses coordinate as **peers** through tobor chat rooms, tickets, and the shared plan file. This is the protocol layer; concrete tobor tool calls live in [tobor-mcp-integration.md](tobor-mcp-integration.md), and who to staff on each role in [provider-strengths.md](provider-strengths.md).
+How agents running in different harnesses coordinate as **peers** through coordination chat rooms, tickets, and the shared plan file. This is the protocol layer; concrete coordination tool calls live in [coordination-mcp-integration.md](coordination-mcp-integration.md), and who to staff on each role in [provider-strengths.md](provider-strengths.md).
 
-> **Transport status (verified 2026-08-31).** The live tobor surface includes native chat rooms (`Chat_*`), tickets (`Ticket_*`), artifacts (`Artifact_*`), and personas (`Persona_*`) alongside Organization/Project/Session CRUD and the discovery meta-tools — run the protocol over those tools natively; only Story/Epic is still plan-file carried. Everywhere below, "room" and "ticket" name the *protocol objects*, transported natively by `Chat_*`/`Ticket_*` calls — see [tobor-mcp-integration.md](tobor-mcp-integration.md) for the concrete calls. When the MCP is unreachable, the same protocol falls back to the append-only room file (`{slug}.room.md`) and per-unit ticket files (`{slug}.tickets/U{n}.md`); the protocol is transport-agnostic and reads identically over either. **File-transport concurrency:** with multiple agents in separate worktrees, never append concurrently to one room file — shard per agent (`{slug}.{agent}.log.md`, merged in agent-id order) or serialize through the coordinator.
+> **Transport status (verified 2026-08-31).** The live coordination surface includes native chat rooms (`Chat_*`), tickets (`Ticket_*`), artifacts (`Artifact_*`), and personas (`Persona_*`) alongside Organization/Project/Session CRUD and the discovery meta-tools — run the protocol over those tools natively; only Story/Epic is still plan-file carried. Everywhere below, "room" and "ticket" name the *protocol objects*, transported natively by `Chat_*`/`Ticket_*` calls — see [coordination-mcp-integration.md](coordination-mcp-integration.md) for the concrete calls. When the MCP is unreachable, the same protocol falls back to the append-only room file (`{slug}.room.md`) and per-unit ticket files (`{slug}.tickets/U{n}.md`); the protocol is transport-agnostic and reads identically over either. **File-transport concurrency:** with multiple agents in separate worktrees, never append concurrently to one room file — shard per agent (`{slug}.{agent}.log.md`, merged in agent-id order) or serialize through the coordinator.
 
 ## 1. The Peer Model
 
 Coordinating across harnesses buys two things: **resilience** (any peer can drop or be replaced without stalling the plan) and **provider-strength routing** (each track runs on the harness/model best suited to it — see [provider-strengths.md](provider-strengths.md)). Both depend on treating every harness as an equal peer against shared external state.
 
-Any agent, in any harness, that can reach the tobor-* MCP servers is a **full participant** — a peer, not a subordinate of whichever harness happens to be "primary." There is no privileged runtime.
+Any agent, in any harness, that can reach the coordination-* MCP servers is a **full participant** — a peer, not a subordinate of whichever harness happens to be "primary." There is no privileged runtime.
 
 - **The shared brain is external.** The coordination room (the stream), the tickets (the state), and the plan file (the map) are the only authoritative record. No harness's session memory, context window, or scratchpad is authoritative for anything another agent needs.
-- **Harnesses are interchangeable at the seams.** A track can start on Claude Code, hand off to Codex CLI, and finish on noizu-intellect. As long as each reads the ticket + last `STATUS` before acting, the plan survives the swap.
+- **Harnesses are interchangeable at the seams.** A track can start on Claude Code, hand off to Codex CLI, and finish on custom-harness. As long as each reads the ticket + last `STATUS` before acting, the plan survives the swap.
 - **Peership is defined by reachability, not by model tier.** A Haiku-class summarizer and a frontier coordinator are both peers; they differ in *role* (see §5), not in standing.
 - **One special role, not one special harness.** Exactly one agent holds the **coordinator** role (arbitrates gates and contract changes). That role is assigned in the charter and can be re-held by any capable peer if the incumbent drops — it is not tied to a harness.
 - **Liveness is contractual, not observed.** No human watches the room; a peer is "alive" only as long as it heartbeats (§4). Presence is a message, not a connection — so every peer owes the room a `STATUS` on cadence.
@@ -27,7 +27,7 @@ Any agent, in any harness, that can reach the tobor-* MCP servers is a **full pa
 | An agent's chain-of-thought, scratch, local context | Harness session memory | **No** — never relied on cross-agent |
 | "I mentioned it in chat earlier" | Scrollback | **No** — reconcile to ticket, not scrollback |
 
-> Corollary (SKILL Principle 5): agent-to-agent state lives in tobor rooms, tickets, and stories — never in one harness's session memory. Every rule below exists to make dropping, reconnecting, or replacing any peer a non-event.
+> Corollary (SKILL Principle 5): agent-to-agent state lives in coordination rooms, tickets, and stories — never in one harness's session memory. Every rule below exists to make dropping, reconnecting, or replacing any peer a non-event.
 
 ## 2. Harness Capability Table
 
@@ -41,20 +41,20 @@ Fill honestly per deployment; cells marked **verify per version** change with ha
 | **Codex CLI** | Yes | Full local FS (repo) | Verify per version | No native fleet — verify per version | Ephemeral per invocation |
 | **OpenCode** | Yes | Full local FS | Verify per version | Verify per version | Ephemeral per invocation |
 | **Grok** | Verify per version (wrapper-dependent) | Wrapper-dependent | Verify per version | No | Ephemeral chat / API call |
-| **noizu-intellect** | Yes — native tobor integration | Deployment-dependent | Yes — long-lived daemon | Yes — native orchestration | Long-lived daemon / service |
+| **custom-harness** | Yes — native coordination integration | Deployment-dependent | Yes — long-lived daemon | Yes — native orchestration | Long-lived daemon / service |
 | **claude.ai** (web / Teams) | Yes (connectors/MCP) | None — no local FS, artifacts sandbox only | No — session-bound | No | Ephemeral session |
 
 **Reading the table for staffing:**
 - **No-FS harnesses** (claude.ai) can coordinate, review, design contracts, and summarize — but cannot own a code track that edits files. Give them contract, review, or summarizer roles.
-- **Ephemeral harnesses** must externalize state aggressively (they will lose their context). **Long-lived** harnesses (noizu-intellect, daemonized Claude Code) are natural homes for the coordinator and summarizer singletons.
+- **Ephemeral harnesses** must externalize state aggressively (they will lose their context). **Long-lived** harnesses (daemonized Claude Code) are natural homes for the coordinator and summarizer singletons.
 - **No-subagent harnesses** execute a single track well but can't fan out internally — plan them as leaf workers, not sub-coordinators.
 
-## 3. Connecting a Harness to tobor
+## 3. Connecting a Harness to coordination
 
 Each harness configures MCP differently, but the shape is identical:
 
-1. **Register the endpoints.** Add the `tobor-root` (discovery/NPL) and `tobor-sessions` (session CRUD today; ticket/room tools when the surface exposes them) MCP servers to the harness's MCP config, plus `tobor-organizations` if the harness will create orgs. Mechanism varies: Claude Code uses `.claude` MCP config / `claude mcp add`; Codex CLI and OpenCode use their own MCP config blocks; claude.ai uses connectors in settings.
-2. **Provide auth.** Supply the harness's tobor credentials/token (see the tobor-locker MCP auth note in project memory — tokens expire and must be refreshed before session registration).
+1. **Register the endpoints.** Add the `coordination-root` (discovery/NPL) and `coordination-sessions` (session CRUD today; ticket/room tools when the surface exposes them) MCP servers to the harness's MCP config, plus `coordination-organizations` if the harness will create orgs. Mechanism varies: Claude Code uses `.claude` MCP config / `claude mcp add`; Codex CLI and OpenCode use their own MCP config blocks; claude.ai uses connectors in settings.
+2. **Provide auth.** Supply the harness's coordination credentials/token (see the coordination-locker MCP auth note in project memory — tokens expire and must be refreshed before session registration).
 3. **Verify with a discovery call.** Confirm the wiring with a read-only call before doing work — e.g. `Session_Overview` or a `ToolSummary`. If discovery returns the tool catalog, the harness is a peer; if it 401s or returns `Organization '$VAR' not found`, auth or slug resolution is broken (the MCP layer does **not** expand env vars — resolve slugs first).
 
 **Per-harness mechanism (shape, not exhaustive — verify per version):**
@@ -65,9 +65,9 @@ Each harness configures MCP differently, but the shape is identical:
 | Codex CLI | MCP server block in its config file | Token / service credential |
 | OpenCode | MCP config block | Token / service credential |
 | claude.ai (web/Teams) | Connectors in settings (interactive consent) | OAuth connector — interactive; **not** available headless |
-| noizu-intellect | Native tobor wiring | Pre-provisioned service credential (long-lived) |
+| custom-harness | Native coordination wiring | Pre-provisioned service credential (long-lived) |
 
-> **Headless / cron caveat.** Interactively-authenticated MCP (OAuth-in-browser, desktop connector consent) is frequently **absent in headless or cron runs** — the interactive token never gets minted. Long-lived agents (daemonized Claude Code, noizu-intellect, scheduled routines) need **non-interactive auth**: a service token or pre-provisioned credential in the environment, not a login prompt. Verify the discovery call succeeds *in the headless context*, not just in your interactive shell.
+> **Headless / cron caveat.** Interactively-authenticated MCP (OAuth-in-browser, desktop connector consent) is frequently **absent in headless or cron runs** — the interactive token never gets minted. Long-lived agents (daemonized Claude Code, scheduled routines) need **non-interactive auth**: a service token or pre-provisioned credential in the environment, not a login prompt. Verify the discovery call succeeds *in the headless context*, not just in your interactive shell.
 
 ## 4. Room Protocol, In Depth
 
@@ -152,7 +152,7 @@ Rooms are read by heterogeneous parsers (a Haiku summarizer, a frontier coordina
 
 | Role | Wants | Good homes | Poor fit |
 |------|-------|-----------|----------|
-| Coordinator (singleton) | Long residency, MCP, frontier reasoning | noizu-intellect daemon, daemonized Claude Code | Ephemeral chat harness (drops mid-arbitration) |
+| Coordinator (singleton) | Long residency, MCP, frontier reasoning | custom-harness daemon, daemonized Claude Code | Ephemeral chat harness (drops mid-arbitration) |
 | Room summarizer (singleton) | Cheap, fast, MCP-read | Groq/Haiku-class peer | Frontier model (wasteful) |
 | Code track (leaf worker) | Full FS, one exclusive ownership set | Claude Code, Codex CLI, OpenCode | claude.ai (no FS) |
 | Contract / review / design | MCP, reasoning; FS optional | Any frontier peer incl. claude.ai | Fast-only models (under-reasons contracts) |
@@ -175,9 +175,9 @@ Rooms are read by heterogeneous parsers (a Haiku summarizer, a frontier coordina
 
 ## 7. Cross-References
 
-- **[tobor-mcp-integration.md](tobor-mcp-integration.md)** — the concrete tobor-* MCP tool calls behind every action here: creating the session, room, story, and tickets; posting messages; reassigning tickets on handoff.
+- **[coordination-mcp-integration.md](coordination-mcp-integration.md)** — the concrete coordination-* MCP tool calls behind every action here: creating the session, room, story, and tickets; posting messages; reassigning tickets on handoff.
 - **[provider-strengths.md](provider-strengths.md)** — who to staff on each role: which provider class makes a good coordinator singleton, and which fast/cheap model to staff as the room summarizer.
 - **[agent-playbook.claude-code.md](agent-playbook.claude-code.md)** — the coordinator role as an executable loop.
 - **[assets/coordination-room-charter.md](../assets/coordination-room-charter.md)** — the fillable charter this protocol expands; post it pinned as the room's first message.
 
-> In practice: stand up the room and tickets (tobor-mcp-integration.md), pin the filled charter, staff roles by residency (§5) and provider strength, then let peers `CLAIM` and heartbeat. The room is the stream, the ticket is the state, the plan is the map — no session memory is the truth.
+> In practice: stand up the room and tickets (coordination-mcp-integration.md), pin the filled charter, staff roles by residency (§5) and provider strength, then let peers `CLAIM` and heartbeat. The room is the stream, the ticket is the state, the plan is the map — no session memory is the truth.

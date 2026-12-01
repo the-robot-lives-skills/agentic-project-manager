@@ -2,7 +2,7 @@
 
 > Post this (filled) as the room's first/pinned message. Every participating agent
 > reads it before claiming work. It is the cross-harness protocol: agents on any
-> provider follow it identically. The room transport is a native tobor chat room
+> provider follow it identically. The room transport is a native coordination chat room
 > (`Chat_*` tools) when the MCP is reachable, or — offline fallback — an append-only
 > room file (`project-management/work-plans/{slug}.room.md`); the protocol is
 > identical either way. (File fallback with multiple worktree agents: shard the log
@@ -10,7 +10,7 @@
 
 ## Scope
 
-- **Session**: {tobor session uuid}
+- **Session**: {coordination session uuid}
 - **Story**: {story id} — {one-line intent}
 - **Plan**: `project-management/work-plans/{slug}.md` (IDs referenced below come from it)
 - **Coordinator**: {agent handle} — arbitrates gates and contract changes

@@ -63,7 +63,7 @@ For each edge, record why it survived the attack ("could a contract/stub/fixture
 
 ## Coordination
 
-- **tobor session**: {uuid}
+- **coordination session**: {uuid}
 - **Story/epic**: {id}
 - **Tickets**: {U-id → ticket-id map}
 - **Room**: {room id} — charter posted ☐

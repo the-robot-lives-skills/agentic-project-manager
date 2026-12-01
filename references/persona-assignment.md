@@ -9,7 +9,7 @@ Staffing a work unit sets three independent dials. Do not conflate them: a perso
 | Axis | What it fixes | Bound to | Examples |
 |------|---------------|----------|----------|
 | **Model class** | Capability — reasoning depth, speed, cost | The agent instance | Frontier (Opus/Fable, GPT-5-class), fast (Groq Llama/Qwen, Haiku), cheap-bulk (DeepSeek), local (Ollama) |
-| **Harness** | Runtime — tool surface, loop, sandbox | The agent instance | Claude Code, Codex CLI, OpenCode, noizu-intellect |
+| **Harness** | Runtime — tool surface, loop, sandbox | The agent instance | Claude Code, Codex CLI, OpenCode |
 | **Persona** | Behavioral contract — temperament, priorities, house style, review stance, domain voice | The **ticket** | "Vex — adversarial test engineer", "Sol — systems-minimalist architect" |
 
 The persona is **provider-portable**: it lives on the ticket, and whichever agent claims the ticket adopts it. A DeepSeek agent in OpenCode and a Claude agent in Claude Code both claiming the same ticket produce compatible output *because both loaded the same persona sheet* — the axis is decoupled from who runs it.
@@ -147,7 +147,7 @@ Workflow:
 4. **Persist what proves out** — a `--ephemeral` persona that works well gets promoted to a stored persona via `npl-persona-manager` so the next initiative reuses it.
 5. **Embed for non-NPL harnesses** — a Codex CLI or OpenCode agent can't reach the npl-persona store, so paste the sheet (above) directly into the ticket body. The sheet *is* the portable interface; the NPL agents are just one way to load it.
 
-Personas are attached at staffing time (Phase 4) and named in the ticket alongside model class and harness — see the roster in [provider-strengths.md](provider-strengths.md) and the ticket fields in [tobor-mcp-integration.md](tobor-mcp-integration.md).
+Personas are attached at staffing time (Phase 4) and named in the ticket alongside model class and harness — see the roster in [provider-strengths.md](provider-strengths.md) and the ticket fields in [coordination-mcp-integration.md](coordination-mcp-integration.md).
 
 ## Anti-Patterns
 

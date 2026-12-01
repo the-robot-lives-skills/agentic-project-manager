@@ -2,7 +2,7 @@
 
 ## Initiative Metadata
 - **Feature/slug**: {slug}
-- **tobor session**: {uuid}
+- **coordination session**: {uuid}
 - **Coordinator**: {agent handle}
 - **Status**: Intake / Decompose / Partition / Staff / Provision / Coordinate / Integrate / Close
 

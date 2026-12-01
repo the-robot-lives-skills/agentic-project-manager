@@ -1,6 +1,6 @@
-# tobor-* MCP Integration
+# coordination-* MCP Integration
 
-Concrete tool usage for coordinating a multi-agent initiative through the tobor-*
+Concrete tool usage for coordinating a multi-agent initiative through the coordination-*
 MCP surface. **The surface is growing** — treat this file as a snapshot (verified
 2026-08-31), not a fixed contract. Run the discovery sweep in §1 at every session
 start and trust what it returns over what is written here.
@@ -9,8 +9,8 @@ start and trust what it returns over what is written here.
 
 ## 1. Topology & the discovery-first rule
 
-Three MCP servers — **tobor-root**, **tobor-sessions**, **tobor-organizations** —
-are façades over **one shared discovery catalog**. `tobor-root` exposes everything;
+Three MCP servers — **coordination-root**, **coordination-sessions**, **coordination-organizations** —
+are façades over **one shared discovery catalog**. `coordination-root` exposes everything;
 the domain servers scope to their slice. Most tools are "hidden": they are not
 first-class MCP endpoints but are **discovered via meta-tools and invoked by exact
 name through `ToolCall`** (some also have thin per-tool MCP wrappers). Do not assume
@@ -138,12 +138,12 @@ not the default.
 substitute literals — the MCP layer will not expand `$NPL_ORG`:
 
 ```bash
-echo $NPL_ORG      # -> noizu-labs
+echo $NPL_ORG      # -> example-org
 echo $NPL_PROJECT  # -> npl
 ```
 ```jsonc
 ToolCall(tool: "Session_Create", arguments: {
-  "organization": "noizu-labs",          // literal, resolved above
+  "organization": "example-org",          // literal, resolved above
   "project":      "npl",
   "title":        "Notif-prefs fan-out", // short — fits a narrow input
   "description":  "5-track interface-first build. plan=project-management/work-plans/notif-prefs.md room=project-management/work-plans/notif-prefs.room.md",
@@ -156,7 +156,7 @@ sessions for the org/project, then `Session_Get` the match:
 
 ```jsonc
 ToolCall(tool: "Session_List", arguments: {
-  "organization": "noizu-labs",
+  "organization": "example-org",
   "project":      "npl",
   "status":       "active",
   "limit":        50
@@ -177,7 +177,7 @@ the session UUID, create the room under it and seed tickets:
 
 ```jsonc
 ToolCall(tool: "Chat_CreateRoom", arguments: {
-  "organization": "noizu-labs",
+  "organization": "example-org",
   "name":         "notif-prefs",
   "description":  "Coordination room for the notif-prefs fan-out — charter pinned as first message",
   "session_id":   "b2f1…-uuid"
@@ -185,7 +185,7 @@ ToolCall(tool: "Chat_CreateRoom", arguments: {
 ```
 ```jsonc
 ToolCall(tool: "Ticket_Create", arguments: {
-  "organization": "noizu-labs",
+  "organization": "example-org",
   "title":        "U3 — backend endpoints track",
   "description":  "Track T2 work units; ownership set + gate from work plan …/notif-prefs.md",
   "assignee":     "codex-backend",
@@ -230,7 +230,7 @@ handles come from `Persona_List {organization}`.
 
 ## 4. NPL tools
 
-`NPLLoad` and `NPLSpec` are MCP-visible on **tobor-root** but sit **outside** the PM
+`NPLLoad` and `NPLSpec` are MCP-visible on **coordination-root** but sit **outside** the PM
 catalog. They are prompt-authoring helpers (load/spec NPL prompt structures), **not**
 project-management tools — do not use them for sessions, tickets, or coordination.
 
@@ -262,7 +262,7 @@ harness switches together.
 
 ## 6. Fallback transport — append-only repo files (MCP unavailable)
 
-Use this only when the tobor MCP is **unreachable** from the harness (headless run
+Use this only when the coordination MCP is **unreachable** from the harness (headless run
 without service credentials, MCP outage, sandbox without MCP egress). The charter's
 protocol is **transport-agnostic**, so it runs unchanged over repo-committed files.
 All paths live under `project-management/work-plans/`.

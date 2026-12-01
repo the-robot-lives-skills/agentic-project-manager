@@ -7,7 +7,7 @@
 
 | Agent handle | Harness | Provider / model | Class | Persona | Track(s) | Rationale |
 |--------------|---------|------------------|-------|---------|----------|-----------|
-| | claude-code / codex / opencode / grok / noizu-intellect | | frontier / fast / bulk / local / specialized | | | |
+| | claude-code / codex / opencode / grok / custom-harness | | frontier / fast / bulk / local / specialized | | | |
 
 ## Assignment sanity checks
 

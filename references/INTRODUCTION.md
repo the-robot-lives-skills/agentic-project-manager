@@ -10,7 +10,7 @@ last_updated: 2026-08-31
 
 # Agentic Project Manager — Introduction
 
-Plans multi-agent software delivery as parallelized work DAGs (sequence and fan-out, never timelines) and coordinates execution across heterogeneous providers and harnesses through tobor-* MCP objects. For orchestrator agents and humans who need to split a feature across a fleet of AI workers: it produces the work plan, file-ownership partition, fleet roster, and live tobor coordination bus (session, story, tickets, chat room), then runs the coordinator loop through staged integration gates. Its flagship move is interface-first fan-out — freeze contracts (API spec, UX spec, Cypress `data-cy` selector schema, data model), then write frontend, backend, and test coverage simultaneously.
+Plans multi-agent software delivery as parallelized work DAGs (sequence and fan-out, never timelines) and coordinates execution across heterogeneous providers and harnesses through coordination-* MCP objects. For orchestrator agents and humans who need to split a feature across a fleet of AI workers: it produces the work plan, file-ownership partition, fleet roster, and live coordination coordination bus (session, story, tickets, chat room), then runs the coordinator loop through staged integration gates. Its flagship move is interface-first fan-out — freeze contracts (API spec, UX spec, Cypress `data-cy` selector schema, data model), then write frontend, backend, and test coverage simultaneously.
 
 ## Input Contract
 
@@ -45,8 +45,8 @@ inputs:
         | T1 | frontend | components/preferences/** |
 
   context_expectations:
-    - "tobor-* MCP servers reachable (tobor-root / tobor-sessions) for coordination modes"
-    - "$NPL_ORG / $NPL_PROJECT resolvable when creating tobor objects"
+    - "coordination-* MCP servers reachable (coordination-root / coordination-sessions) for coordination modes"
+    - "$NPL_ORG / $NPL_PROJECT resolvable when creating coordination objects"
     - "Git repository (worktree/staging isolation strategies assume git)"
 ```
 
@@ -69,12 +69,12 @@ outputs:
       format: markdown
       description: "Agent/provider/harness/persona assignments per track"
     - name: "Coordination bus"
-      path: "(tobor MCP objects — no local file)"
+      path: "(coordination MCP objects — no local file)"
       format: custom
       description: "Session + story + one ticket per work unit + chat room with pinned charter"
 
   side_effects:
-    - "Creates a tobor session and provisions the coordination bus natively — session + chat room + one ticket per work unit (rooms/tickets verified live 2026-08-31); stories/epics stay on the plan file. When the MCP is unreachable, that state falls back to repo files (see references/tobor-mcp-integration.md)"
+    - "Creates a coordination session and provisions the coordination bus natively — session + chat room + one ticket per work unit (rooms/tickets verified live 2026-08-31); stories/epics stay on the plan file. When the MCP is unreachable, that state falls back to repo files (see references/coordination-mcp-integration.md)"
     - "Posts charter and status messages to the coordination room (native Chat_* calls; append-only room file only as offline fallback)"
     - "No git commits — plans are files; committing is the user's call"
 
@@ -104,10 +104,10 @@ conventions:
   anti_patterns:
     - "Never schedule by dates or estimates — blocking edges only"
     - "Never let two tracks share a file; contested files become contract or integration work"
-    - "Never coordinate through one harness's session memory — durable state lives in tobor objects"
+    - "Never coordinate through one harness's session memory — durable state lives in coordination objects"
     - "Never assign contract design to fast/cheap models, or mechanical passes to frontier models"
   prerequisites:
-    - "For coordination modes: register/resolve the tobor session before creating child objects"
+    - "For coordination modes: register/resolve the coordination session before creating child objects"
 ```
 
 ## Reading Order
@@ -119,7 +119,7 @@ conventions:
 | 3 (during execution) | `references/agent-playbook.claude-code.md` | Running a specific workflow |
 | 4 (planning) | `references/parallelization-planning.md`, `references/interface-first-patterns.md` | Building the DAG and applying fan-out |
 | 5 (staffing) | `references/provider-strengths.md`, `references/persona-assignment.md` | Assigning tracks |
-| 6 (coordination) | `references/tobor-mcp-integration.md`, `references/harness-coordination.md` | Standing up and running the bus |
+| 6 (coordination) | `references/coordination-mcp-integration.md`, `references/harness-coordination.md` | Standing up and running the bus |
 | 7 (as needed) | `references/merge-conflict-avoidance.md` | Partitioning ownership; integration gates |
 
 ## Quick Examples

@@ -6,7 +6,7 @@
 > playbook, and `assets/`. Read those first; this file shows them working together, it does
 > not redefine them.
 
-**Transport note (read once).** As of the 2026-08-31 tobor surface, chat rooms, tickets,
+**Transport note (read once).** As of the 2026-08-31 coordination surface, chat rooms, tickets,
 artifacts, and personas are **native tools** (`Chat_*`, `Ticket_*`, `Artifact_*`,
 `Persona_*` — verified in the live catalog); only stories/epics are not yet callable.
 So this example registers the umbrella object with a **real** `Session_Create`
@@ -165,7 +165,7 @@ Roster: `project-management/work-plans/notification-preferences.roster.md`.
 |--------|---------|------------------|-------|---------|-------|-----------|
 | coord | claude-code | Claude (frontier) | frontier | Fleet Coordinator | — | Contracts, arbitration, gates; never edits track files |
 | mira | codex-cli | GPT-5-class (frontier OpenAI) | frontier | Mira — pragmatic FE craftsperson, a11y-minded | T1 | Frontend needs judgment on state/a11y; Codex strong on TS/React repo edits |
-| doryu | noizu-intellect | Claude (frontier) | specialized | Doryu — OTP backend eng, contract-literal | T2 | Backend is Phoenix/Ecto; noizu-intellect is Elixir-native |
+| doryu | custom-harness | Claude (frontier) | specialized | Doryu — OTP backend eng, contract-literal | T2 | Backend is Phoenix/Ecto; custom-harness is Elixir-native |
 | vex | opencode | DeepSeek | bulk | **Vex — adversarial test engineer** | T3 | e2e is well-specced against C3/C5; Vex probes edge journeys |
 | ledger | codex-cli | DeepSeek | bulk | Ledger — API tester, RFC 9457-strict | T4 | API tests are tightly specced by C1; cheap bulk reasoning fits |
 | cobbler | opencode | Qwen (local, Ollama) | local | Cobbler — deterministic fixtures builder | T5 | Fixtures are high-volume + non-sensitive; free local grind |
@@ -185,14 +185,14 @@ Roster: `project-management/work-plans/notification-preferences.roster.md`.
 
 **Step 1 — resolve slugs** (the MCP will not expand `$NPL_ORG`):
 ```bash
-echo $NPL_ORG      # → noizu-labs
+echo $NPL_ORG      # → example-org
 echo $NPL_PROJECT  # → npl
 ```
 
 **Step 2 — create the session** (real `ToolCall`, resolved slugs substituted):
 ```jsonc
 ToolCall(tool: "Session_Create", arguments: {
-  "organization": "noizu-labs",
+  "organization": "example-org",
   "project":      "npl",
   "title":        "Notif-prefs fan-out",
   "description":  "Interface-first fan-out for the notification-preferences story. Plan: project-management/work-plans/notification-preferences.md · Room: project-management/work-plans/notification-preferences.room.md · Tickets: .../notification-preferences.tickets/U1..U8.md",
@@ -346,6 +346,6 @@ ToolCall(tool: "Session_Update", arguments: {
   end-to-end, with the contract phase and two on-path gates as the irreducible serial floor.
 
 **Migration reminder:** every `room.md` line and `U{n}.md` ticket here maps 1:1 onto the native
-`Chat_SendMessage` / `Ticket_Update` calls — same IDs, same six message types. With the tobor
+`Chat_SendMessage` / `Ticket_Update` calls — same IDs, same six message types. With the coordination
 room/ticket tools live (verified 2026-08-31), this whole run replays through the MCP unchanged;
 the file run above stands as the offline-fallback demonstration.
